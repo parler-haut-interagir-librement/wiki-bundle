@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e5998380a3c2d310d4affece482804718bfe3f00cc513a95059e8f9fc111945 -->
+<!-- phil-dev source-sha256=22a1591cad6c6050ed6359bf0530ec7b3b115a09fb75cc92f6f7bafffb582ea3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,44 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-16
+
+### Ajouté
+
+- `Pages::nestedBlocks()` : les identifiants des blocs imbriqués dans un bloc de la dernière révision d'une page, à
+  toute profondeur.
+
+### Modifié
+
+- `WikiRepositoryInterface::wanted()` prend les identifiants des pages dont il compte les liens, après le wiki, et
+  l'interface gagne `wantedSources()`, les pages qui lient un titre demandé, et `bySlug()`, les pages dans l'ordre des
+  slugs. Un dépôt de l'application implémente les deux et le nouvel argument.
+- `WikiBlockStore` implémente `BlockStore::descendants()` par `Pages::nestedBlocks()`, et la confie au magasin suivant
+  pour toute autre ressource ; il demande `phil/edit-lock-bundle` 0.3.
+- Exige `phil/text-diff` 0.3 et `phil/ujo` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+
+### Sécurité
+
+- Un renommage ne peut plus prendre un titre gardé de la création. `Pages::rename()` ne demandait à la politique que
+  `Move` sur la page, si bien qu'un membre qui pouvait la déplacer la renommait vers un titre que `phil/page-protection`
+  gardait de la création, qu'il ne pouvait pas créer. Un renommage qui change le slug demande maintenant aussi `Create`
+  sur le nouveau titre, et est refusé par `ActionNotAllowed` quand la protection ou la politique l'arrête.
+- Les pages demandées ne livrent plus les titres écrits dans des pages que le lecteur ne peut pas ouvrir.
+  `WikiPages::wanted()` comptait les liens de toutes les pages du wiki, si bien qu'un titre lié seulement depuis une page
+  privée était montré à tout lecteur. Il ne compte plus que les liens des pages que le lecteur peut ouvrir, des mille
+  premières par identifiant.
+- `TitleLinker` ne propose ni ne lie plus les titres des pages que le membre ne peut pas ouvrir. `propose()` cherchait
+  dans le texte les titres de toutes les pages du wiki, si bien que ses propositions livraient le titre et le slug d'une
+  page privée, et `apply()` les écrivait dans le contenu. Les deux ne cherchent plus que les titres des pages que le
+  lecteur, ou le membre qui applique, peut lire.
+- Un rédacteur qui détient le bail d'une bascule ou de colonnes ne peut plus remplacer ni retirer avec elle un bloc
+  qu'un autre rédacteur détient à l'intérieur. `WikiBlockStore` indique désormais à `phil/edit-lock-bundle` les blocs
+  qu'une page conserve dans un bloc, qui refuse l'enregistrement ou le retrait tant qu'un autre détenteur détient l'un
+  d'eux.
+- Exige `symfony/routing` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/routing` `CVE-2026-149619`,
+  `CVE-2026-149620` et `CVE-2026-149621`.
 
 ## 0.2.0-alpha - 2026-12-11
 

@@ -6,6 +6,41 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-16
+
+### Added
+
+- `Pages::nestedBlocks()`: the identifiers of the blocks nested in a block of a page's latest revision, at any depth.
+
+### Changed
+
+- `WikiRepositoryInterface::wanted()` takes the identifiers of the pages whose links it counts, after the wiki, and the
+  interface gains `wantedSources()`, the pages that link to a wanted title, and `bySlug()`, the pages in slug order. A
+  repository of the application implements both and the new argument.
+- `WikiBlockStore` implements `BlockStore::descendants()` with `Pages::nestedBlocks()`, and passes it to the next
+  store for any other resource; it needs `phil/edit-lock-bundle` 0.3.
+- Requires `phil/text-diff` 0.3 and `phil/ujo` 0.2, the minor versions published on 2026-12-15, and no earlier ones.
+
+### Security
+
+- A rename can no longer take a title kept from creation. `Pages::rename()` asked the policy for `Move` on the page
+  alone, so a member who could move it renamed it to a title `phil/page-protection` kept from creation, which they could
+  not create. A rename that changes the slug now asks for `Create` on the new title too, and is refused with
+  `ActionNotAllowed` when the protection or the policy stops it.
+- The wanted pages no longer give away the titles written in pages the reader may not open. `WikiPages::wanted()`
+  counted the links of every page of the wiki, so a title linked only from a private page was listed to every reader.
+  It now counts only the links of the pages the reader may open, of the first thousand of them by identifier.
+- `TitleLinker` no longer proposes nor links the titles of pages the member may not open. `propose()` matched the text
+  against the titles of every page of the wiki, so its proposals gave away the title and slug of a private page, and
+  `apply()` wrote them into the content. Both now match only the titles of the pages the reader, or the member applying,
+  may read.
+- A writer holding the lease of a toggle or of columns can no longer replace or remove, with it, a block another writer
+  holds inside it. `WikiBlockStore` now tells `phil/edit-lock-bundle` the blocks a page keeps inside a block, which
+  refuses the save or the removal while another holder holds one of them.
+- Requires `symfony/routing` 8.2.2: the security releases of Symfony of 2026-12-16 fix the advisories on the earlier
+  versions, which are no longer accepted. The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620`
+  and `CVE-2026-149621`.
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Added

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\WikiBundle\Application;
 
 use DateTimeImmutable;
+use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 use Phil\WikiBundle\Domain\Enum\WikiAction;
 use Phil\WikiBundle\Domain\Event\PageCreated;
@@ -16,6 +17,7 @@ use Phil\WikiBundle\Domain\Exception\ActionNotAllowed;
 use Phil\WikiBundle\Domain\Exception\InvalidWiki;
 use Phil\WikiBundle\Domain\Exception\MoveRefused;
 use Phil\WikiBundle\Domain\Exception\PageConflict;
+use Phil\WikiBundle\Domain\Exception\PageNotFound;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Identifier;
 use Phil\WikiBundle\Domain\Model\Category;
@@ -202,6 +204,22 @@ final readonly class Pages
     }
 
     /**
+     * The identifiers of the blocks nested in a block of the page's latest revision, at any depth; none when the
+     * block holds none or is not in it. For the block store of phil/edit-lock-bundle, which refuses to replace or
+     * remove them with their block while another writer holds one.
+     *
+     * @return list<string>
+     *
+     * @throws PageNotFound
+     */
+    public function nestedBlocks(string $pageId, string $blockId): array
+    {
+        $block = $this->content->decode($this->latest($this->access->page($pageId))->content())->find($blockId);
+
+        return $block instanceof Block ? \array_slice(array_map(static fn (Block $nested): string => $nested->id, iterator_to_array(new Document([$block])->walk(), false)), 1) : [];
+    }
+
+    /**
      * Saves the content of an older revision as a new one, which names it; the latest revision is returned as it is
      * when its content is that one already.
      *
@@ -225,7 +243,9 @@ final readonly class Pages
     /**
      * Gives the page another title; when its slug changes, the former slug redirects to the page.
      *
-     * @throws PageConflict when another page of the wiki holds the slug of the new title
+     * @throws ActionNotAllowed when the policy refuses the member the move of the page or, when the slug changes, the
+     *                          creation of a page of the new title
+     * @throws PageConflict     when another page of the wiki holds the slug of the new title
      */
     public function rename(string $pageId, string $by, string $title): Page
     {
@@ -235,6 +255,11 @@ final readonly class Pages
         $title = Identifier::title($title);
         $slug = Slugs::of($title);
         $former = $page->slug();
+
+        if ($slug !== $former) {
+            // Taking a slug is creating its title: a title kept from creation is not reached by renaming either.
+            $this->access->allow(WikiAction::Create, $by, $page->wiki(), new Page(new Ulid()->toBase32(), $page->wiki(), $title, $this->clock->now()));
+        }
 
         $this->access->repository->transactional(function () use ($page, $title, $slug, $former): void {
             $repository = $this->access->repository;
