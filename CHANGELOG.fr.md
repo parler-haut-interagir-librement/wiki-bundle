@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22a1591cad6c6050ed6359bf0530ec7b3b115a09fb75cc92f6f7bafffb582ea3 -->
+<!-- phil-dev source-sha256=9917f41cbef6a2db1a987818bd1716d1b65191c07ee8d05f35085039f4bd288d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `Pages::eraseRevision()` efface une ancienne révision d'une page, pour répondre à une demande sous la Loi 25 ou le
+  RGPD : son contenu, son titre et son résumé sont vidés, et `Revisions::revision()`, `compare()`, `compareHtml()` et
+  `Pages::restore()` lèvent `RevisionErased` pour elle. L'historique garde son numéro, son auteur et ses dates, et le
+  gabarit n'en montre pas plus. La politique décide par la nouvelle `WikiAction::EraseRevision` ; la dernière
+  révision est refusée. L'événement `PageRevisionErased` ne porte que des identifiants.
+- `phil_wiki.audit` : `AuditRevisionErasures` inscrit chaque révision effacée à la piste de `phil/audit-bundle`, sans
+  ce qui a été effacé.
+- `phil_wiki.privacy` : `WikiPrivacy`, le module `wiki` des demandes d'effacement de `phil/privacy-bundle`, donne les
+  révisions du membre au membre de remplacement.
+
+### Modifié
+
+- La table des révisions gagne la colonne `erased_at`, nullable : une application l'ajoute par une migration.
+- Une politique de l'application répond à la nouvelle action `WikiAction::EraseRevision` : celle dont le `match` n'a
+  pas de branche par défaut l'ajoute.
+- Les dépendances de développement prennent `phil/edit-lock-bundle` 0.3, la version mineure publiée le 2026-12-16, et
+  aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/ujo` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-16
 

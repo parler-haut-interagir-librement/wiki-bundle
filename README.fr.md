@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=1a63c2de7a6e8eb058fa70e76912db271102ffa311d3fc12cafa7860db94dcb7 -->
+<!-- phil-dev source-sha256=804ff696ddab229f2e01f6a386f31c7cb3823469a19073fcd3333b883d569756 -->
 # phil/wiki-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
 
 **Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens,
 catégories, arbre libre, verrous par bloc.**
@@ -29,7 +31,7 @@ entrée est vérifiée là où elle entre, et les services ne gardent aucun éta
 
 | Partie | État |
 |---|---|
-| `Pages` : créer, modifier sur une révision nommée, enregistrer automatiquement, restaurer, renommer avec redirection, déplacer avec le sous-arbre, protéger, classer, supprimer | Implémenté et testé |
+| `Pages` : créer, modifier sur une révision nommée, enregistrer automatiquement, restaurer, effacer une ancienne révision (Loi 25), renommer avec redirection, déplacer avec le sous-arbre, protéger, classer, supprimer | Implémenté et testé |
 | `WikiPages` : ouvrir par slug, titre ou ancien slug, ancêtres, enfants, rétroliens, derniers changements, catégories, orphelines, pages voulues, suggestions pour un titre mal tapé | Implémenté et testé |
 | `Revisions` : historique et comparaisons par `phil/text-diff`, en changements ou en HTML | Implémenté et testé |
 | `TitleLinker`, `WikiLinkRenderer` : titres liés sur demande, liens `[[ ]]` rendus en ancres | Implémenté, testé et soumis au fuzzing |
@@ -78,7 +80,7 @@ $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine ORM 3.8 ou une version plus
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine ORM 3.8 ou une version plus
 récente.
 
 ## Contribuer

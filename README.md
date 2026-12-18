@@ -1,5 +1,7 @@
 # phil/wiki-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
+
 **Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a
 free tree, block locks.**
 
@@ -27,7 +29,7 @@ checked where it enters, and the services hold no state between requests.
 
 | Part | State |
 |---|---|
-| `Pages`: create, edit on a named revision, autosave, restore, rename with redirect, move with the subtree, protect, categorize, delete | Implemented and tested |
+| `Pages`: create, edit on a named revision, autosave, restore, erase one older revision (Law 25), rename with redirect, move with the subtree, protect, categorize, delete | Implemented and tested |
 | `WikiPages`: open by slug, title or former slug, ancestors, children, backlinks, recent changes, categories, orphans, wanted pages, suggestions for a mistyped title | Implemented and tested |
 | `Revisions`: history and comparisons by `phil/text-diff`, as changes or HTML | Implemented and tested |
 | `TitleLinker`, `WikiLinkRenderer`: titles linked on demand, `[[ ]]` links rendered as anchors | Implemented and tested, fuzzed |
@@ -76,7 +78,7 @@ $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine ORM 3.8 or later.
+PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine ORM 3.8 or later.
 
 ## Contributing
 
