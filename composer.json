@@ -1,6 +1,6 @@
 {
     "name": "phil/wiki-bundle",
-    "description": "Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks, page protection, Twig pages.",
+    "description": "Let a community write together: revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, page protection, Twig pages.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -37,7 +37,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
-        "phil/audit-bundle": "^0.3@dev",
+        "phil/audit-bundle": "^0.4@dev",
         "phil/content-access": "^0.1@dev",
         "phil/edit-lock-bundle": "^0.3@dev",
         "phil/page-protection": "^0.1@dev",
@@ -47,7 +47,10 @@
         "symfony/cache": "^8.2.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/audit-bundle": "Writes each erased revision to the audit trail, without what was erased, through phil_wiki.audit.",
