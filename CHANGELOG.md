@@ -6,6 +6,20 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.2-alpha - 2026-12-26
+
+### Changed
+
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
+### Security
+
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.4.1-alpha - 2026-12-22
 
 ### Changed
