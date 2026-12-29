@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f127701c2fd5ee5235f3f487a4883041d9a157120dcfc7f0d0842771a947c311 -->
+<!-- phil-dev source-sha256=10c818d42a4e6f2688cfd2a9722d07c97356395e0411a2cf208224e56fedb855 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -30,7 +30,9 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Event\PageCreated`, `PageRevised`, `PageMoved`, `PageProtected`, `PageDeleted`, `PageRevisionErased` | Les événements, identifiants seulement. |
 | `Domain\Exception\WikiExceptionInterface` | Chaque exception du paquet : `InvalidWiki`, `ActionNotAllowed`, `PageConflict`, `MoveRefused`, `PageNotFound`, `RevisionNotFound`, `RevisionErased`. |
 | `Domain\Contract\WikiRepositoryInterface` | Où le wiki est gardé. |
+| `Domain\Contract\PageLockInterface` | Un magasin qui verrouille une page pendant qu'elle est enregistrée. |
 | `Infrastructure\Doctrine\DoctrineWikiRepository` | Le wiki dans Doctrine, écrit à chaque modification. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Memory\InMemoryWikiRepository` | Le wiki en mémoire, pour les tests. |
 | `Infrastructure\Policy\OpenWikiPolicy` | La politique quand l'application n'en nomme aucune. |
 | `Infrastructure\Routing\RouterPageUrls` | Les adresses à partir de deux routes de l'application. |

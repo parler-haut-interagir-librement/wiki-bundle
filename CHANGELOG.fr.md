@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bde60d9daf32e377e82841ab3c528e5924fff92b9cc4208e0942a7648ca59e0e -->
+<!-- phil-dev source-sha256=a27557f6f3c386ec18d78963b969b4a64643e59fd21677b875b067484a87e4e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,49 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.5.0-alpha - 2026-12-29
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.4](doc/fr/installation.md#mise-à-niveau-depuis-04). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Ajouté
+
+- `Revision::fingerprint()`, et l'argument `baseFingerprint` de `Pages::edit()` : le contenu sur lequel une modification
+  a été faite.
+- `PageLockInterface`, que votre propre magasin implémente pour que deux enregistrements d'une page s'attendent.
+  `DoctrineWikiRepository` le fait.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 ou plus récent, que `doctrine/orm` installait déjà.
+- Les dépendances de développement prennent `phil/edit-lock-bundle` 0.4, la version mineure publiée avec lui, et aucune
+  plus ancienne.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, effacer `Ann` n'efface plus `ann` de ses révisions, et le wiki `Club` n'ouvre ni ne liste plus
+  les pages de `club` ; une page se classe à la fois sous `Été` et `Ete`, ce qui était refusé comme un doublon : ces
+  colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur
+  donne `utf8mb4_bin`.
+- Un effacement ne prend jamais les révisions d'un membre dont l'identifiant ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore.
+
+### Corrigé
+
+- Une modification n'écrase plus un enregistrement automatique fait depuis que son auteur a ouvert la page. Un
+  enregistrement automatique modifie la dernière révision sous le même numéro : le numéro seul ne le disait pas.
+  **Envoyez l'empreinte avec le formulaire** et donnez-la à `Pages::edit()` : un appel qui ne nomme que le numéro
+  fonctionne encore, et ne voit toujours pas une modification faite avant lui.
+- Deux enregistrements simultanés d'une page n'en perdent plus un : la page est verrouillée et relue avant d'être
+  écrite. Une modification ou une restauration arrivée en second lève `PageConflict` ; un enregistrement automatique
+  applique son changement au contenu plus récent.
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/wiki.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Un nouveau bloc enregistré en tête d'un bloc dépliant ou d'une colonne y est écrit, au lieu d'échouer.
 
 ## 0.4.2-alpha - 2026-12-26
 

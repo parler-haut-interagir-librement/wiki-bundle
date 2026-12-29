@@ -6,6 +6,43 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.0-alpha - 2026-12-29
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+On PostgreSQL, there is nothing to run.
+
+### Added
+
+- `Revision::fingerprint()`, and the `baseFingerprint` argument of `Pages::edit()`: the content an edit was made on.
+- `PageLockInterface`, which a store of your own implements so that two saves of one page wait for each other.
+  `DoctrineWikiRepository` does.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 or later, which `doctrine/orm` installed already.
+- The development requirements take `phil/edit-lock-bundle` 0.4, the minor version released with it, and no earlier one.
+
+### Security
+
+- On MySQL and MariaDB, erasing `Ann` no longer erases `ann` from their revisions, and the wiki `Club` no longer opens
+  nor lists the pages of `club`; a page is filed under `Été` and `Ete` at once, which was refused as a duplicate: these
+  columns set no collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- An erasure never takes the revisions of a member whose identifier differs by final spaces only, which `utf8mb4_bin`
+  ignores.
+
+### Fixed
+
+- An edit no longer writes over an autosave made since its author opened the page. An autosave amends the latest
+  revision under the same number, so the number alone did not tell. **Send the fingerprint with the form** and give it
+  to `Pages::edit()`: a call that names the number only still works, and still does not see an amendment made before it.
+- Two saves of one page at once no longer lose one of them: the page is locked and read again before it is written. An
+  edit or a restoration that comes second throws `PageConflict`; an autosave applies its change to the newer content.
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/wiki.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+- A new block saved first inside a toggle or a column is written there instead of failing.
+
 ## 0.4.2-alpha - 2026-12-26
 
 ### Changed

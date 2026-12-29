@@ -22,6 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/text-diff": "^0.3@dev",
         "phil/ujo": "^0.3@dev || ^0.4@dev",
@@ -36,16 +37,23 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
+        "doctrine/doctrine-bundle": "^3.3",
         "phil/audit-bundle": "^0.4.2@dev",
         "phil/bench": "^0.1@dev",
         "phil/content-access": "^0.1@dev",
-        "phil/edit-lock-bundle": "^0.3@dev",
+        "phil/edit-lock-bundle": "^0.4@dev",
         "phil/page-protection": "^0.1@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/rules": "^0.1@dev",
+        "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
         "symfony/cache": "^8.2.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "twig/twig": "^3.32.1"
@@ -75,7 +83,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }
